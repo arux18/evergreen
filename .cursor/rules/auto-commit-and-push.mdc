@@ -14,6 +14,22 @@ After completing any task that modifies files (creating, editing, moving, or del
 3. `git commit` with a concise message describing what changed and why
 4. `git push`
 
+## Push to Both Repos
+
+Every push must reach both GitHub repos, which must stay in sync:
+
+- `money-evergreen/design-specs` (remote `evergreen`, private)
+- `arux18/evergreen` (remote `origin`, public)
+
+`develop` tracks `evergreen`, and `evergreen` has both repos as push URLs, so a plain `git push` updates both. Confirm the output shows two results. If `git remote -v` lists only one push URL for `evergreen`, restore both before pushing:
+
+```bash
+git remote set-url --add --push evergreen git@github.com:money-evergreen/design-specs.git
+git remote set-url --add --push evergreen https://github.com/arux18/evergreen.git
+```
+
+If one repo rejects the push, stop and tell the user. Don't leave the two out of sync.
+
 ## Commit Messages
 
 - One short sentence summarizing the change
