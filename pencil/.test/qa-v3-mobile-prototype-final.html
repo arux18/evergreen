@@ -1,0 +1,841 @@
+<title>Q&amp;A B Mobile Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600&family=Noto+Serif:wght@300;400&family=Inter:wght@400&display=swap">
+<style>
+/* Layout: a phone frame (393×852, the Pencil artboard size) beside a slim control rail; full-bleed phone on real phones.
+   Colors and type are lifted from gen-ui-canvas.pen (Hemlock dark). Single dark look by design. */
+:root{
+  color-scheme: dark;
+  --stage:#070B15;
+  --bg-chat:#090E1B;
+  --bg:#101729;
+  --surface:#18223A;
+  --surface-2:#131C31;
+  --inset:#0C1222;
+  --line:#33476E;
+  --line-2:#2A3A5C;
+  --line-3:#22314F;
+  --line-4:#172642;
+  --fg:#D8E1F0;
+  --fg-2:#B3C1DB;
+  --fg-3:#9DAFCD;
+  --fg-ai:#EBF0FE;
+  --placeholder:#52637F;
+  --accent:#5A82F9;
+  --accent-2:#7094FB;
+  --accent-3:#3A6AF8;
+  --accent-dim:#7094FB59;
+  --tile-sel:#16304A;
+  --send-off:#163196;
+  --pos:#4ADE80;
+  --pos-bg:#12291C;
+  --neg:#F87171;
+  --neg-bg:#2A1519;
+  --icon-off:#3A485F;
+  --scrim:#00000052;
+  --bezel:#1A2133;
+  --safari:#1C1C1E;
+  --safari-line:#38383A;
+  --safari-pill:#3A3A3C;
+  --safari-blue:#0A84FF;
+  --safari-off:#48484A;
+  --white:#FFFFFF;
+  --black:#000000;
+  --serif:"Noto Serif", Georgia, "Times New Roman", serif;
+  --sans:"Gothic A1", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui:Inter, system-ui, -apple-system, sans-serif;
+}
+html,body{height:100%}
+body{background:var(--stage);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- stage ---------- */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-inline:24px}
+.rail{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:20px}
+.rail .eb{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
+.rail h1{font-family:var(--serif);font-weight:400;font-size:26px;line-height:32px;margin:0;color:var(--fg);text-wrap:balance}
+.rail p{margin:0;font-size:14px;line-height:20px;color:var(--fg-2)}
+.rail .lbl{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase}
+.jumps{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.jumps button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:14px;line-height:20px;color:var(--fg-2)}
+.jumps button:hover{background:var(--surface-2);color:var(--fg)}
+.jumps .n{font-variant-numeric:tabular-nums;color:var(--fg-3);width:12px}
+.restart{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;height:36px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--accent-2);font-weight:500;font-size:14px}
+.restart:hover{background:var(--surface)}
+.rail .fine{font-size:12px;line-height:16px;color:var(--fg-3)}
+
+.phone-wrap{flex-shrink:0;position:relative}
+.phone{width:393px;height:852px;position:relative;overflow:hidden;border-radius:44px;background:var(--bg-chat);box-shadow:0 0 0 10px var(--bezel),0 40px 90px rgba(0,0,0,.6);transform-origin:top left}
+
+@media (max-width:900px){
+  .stage{flex-direction:column;gap:24px}
+  .rail{width:100%;max-width:393px}
+  .jumps{display:grid;grid-template-columns:1fr 1fr}
+}
+/* Real phone: the device is the frame. Hide the mock browser bar and the rail. */
+@media (max-width:520px){
+  .stage{padding:0;display:block;height:100%}
+  .rail{display:none}
+  .phone-wrap{width:100%!important;height:100%!important}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important}
+  .safari{display:none}
+  .app{bottom:0!important}
+}
+
+/* ---------- inside the phone ---------- */
+.app{position:absolute;inset:0 0 74px 0;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#chat{background:var(--bg-chat);z-index:1}
+#qa{background:var(--bg);transform:translateX(-100%);z-index:2;box-shadow:20px 0 40px rgba(0,0,0,.4)}
+#qa.on{transform:none}
+
+.fab{position:absolute;width:34px;height:34px;border-radius:999px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent-2);z-index:5}
+.fab:hover{background:var(--surface-2)}
+.fab.r1{right:16px;top:16px}
+.back{position:absolute;left:16px;top:15px;width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--accent-2);border:1px solid transparent;z-index:5;transition:background-color .2s,border-color .2s}
+.back:hover{background:var(--surface-2)}
+.back.raised{background:var(--surface);border-color:var(--line)}
+
+/* chat */
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:64px 16px 16px}
+.msgs>:first-child{margin-top:auto}
+.m-user{display:flex;justify-content:flex-end;padding-left:32px}
+.m-user .b{background:var(--surface);border-radius:12px;padding:12px 16px;font-size:14px;line-height:20px;color:var(--fg-2)}
+.m-ai{font-size:14px;line-height:20px;color:var(--fg-ai)}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--fg-3);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.cchip{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--accent-2);font-size:12px;font-weight:600;letter-spacing:1px;line-height:16px}
+.cchip:hover{background:var(--surface)}
+.pchips{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:2px}
+.pchip{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--accent-2);font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
+.pchip:hover{background:var(--surface-2)}
+.inputwrap{padding:12px 16px 16px}
+.inputfield{background:var(--bg);border:1px solid var(--line-4);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:24px}
+.inputfield input{background:none;border:0;outline:0;color:var(--fg);font:400 14px/20px var(--sans);padding:0;width:100%}
+.inputfield input::placeholder{color:var(--placeholder)}
+.inputfield:focus-within{border-color:var(--line)}
+.rowbtns{display:flex;justify-content:flex-end;gap:8px}
+.voice{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent-2)}
+.send{width:34px;height:34px;border-radius:999px;background:var(--send-off);display:flex;align-items:center;justify-content:center;color:#0E0E0E}
+.send svg{width:20px;height:20px}
+.send.ready{background:var(--accent);color:var(--black)}
+
+/* qa feed */
+.feed{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:64px 24px var(--thumb-pad,200px)}
+.canvas{display:flex;flex-direction:column;gap:24px}
+.chead{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3)}
+.title{font-family:var(--serif);font-weight:400;font-size:30px;line-height:36px;margin:0;color:var(--fg)}
+.deck{font-family:var(--serif);font-weight:300;font-size:20px;line-height:28px;margin:0;color:var(--fg-2)}
+.rulestrip{display:flex;flex-direction:column;gap:16px}
+.rule{height:2px;background:var(--line)}
+.strip{display:flex;align-items:center;justify-content:space-between}
+.strip b{font-weight:600;font-size:14px;line-height:20px;color:var(--fg)}
+.strip span{font-size:14px;line-height:20px;color:var(--fg-3)}
+.segs{display:flex;gap:4px}
+.seg{width:24px;height:4px;border-radius:999px;background:var(--surface);overflow:hidden;position:relative}
+.seg.done{background:var(--accent-3)}
+.seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--accent-3);transition:width .3s}
+.cap{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;white-space:nowrap}
+.story{display:flex;flex-direction:column;gap:8px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hint{font-size:12px;line-height:16px;color:var(--fg-3);white-space:nowrap}
+.lines-wrap{position:relative}
+.lines{font-family:var(--serif);font-weight:300;font-size:18px;line-height:28px;color:var(--fg-2)}
+.lines.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tok{font:400 18px/26px var(--serif);color:var(--fg);border-bottom:1px solid var(--accent);padding:0 0 1px;white-space:nowrap;border-radius:0}
+.tok:hover{color:var(--white);border-bottom-width:2px}
+.showall{position:absolute;right:0;bottom:0;height:28px;padding:0 0 0 40px;color:var(--accent-2);font-size:14px;font-weight:500;background:linear-gradient(90deg,transparent,var(--bg) 34px)}
+.showall[hidden]{display:none}
+.lessbtn{align-self:flex-start;color:var(--accent-2);font-size:14px;font-weight:500;line-height:20px}
+.topic{display:flex;flex-direction:column;gap:16px}
+.track{display:flex;flex-direction:column;gap:8px}
+.tsteps{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tstep{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:var(--fg-3)}
+.tstep.done{color:var(--fg-2)}.tstep.done svg{color:var(--pos)}
+.tstep.cur{color:var(--fg);font-weight:600}.tstep.cur svg{color:var(--accent-2)}
+.tstep.up svg{color:var(--icon-off)}
+.dash{width:16px;height:1px;background:var(--line-2)}
+.focus{border-left:2px solid var(--accent);padding:4px 0 4px 24px;display:flex;flex-direction:column;gap:24px}
+.qhead{display:flex;flex-direction:column;gap:8px}
+.qtext{font-family:var(--serif);font-weight:400;font-size:20px;line-height:28px;margin:0;color:var(--fg)}
+.qtext.long{font-size:18px}
+.qhelp{font-size:16px;line-height:24px;margin:0;color:var(--fg-2)}
+.why{display:flex;flex-direction:column;gap:12px}
+.why p{margin:0;font-size:14px;line-height:20px;color:var(--fg-2)}
+.cmp{display:flex;flex-direction:column;gap:4px}
+.cmp .row{display:flex;justify-content:space-between;font-size:14px;line-height:20px;color:var(--fg-2)}
+.cmp .row b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.cmp .trk{height:6px;border-radius:999px;background:var(--surface);overflow:hidden}
+.cmp .trk i{display:block;height:6px;border-radius:999px;background:#7993EE;transition:width .3s}
+.cmp .trk.hi i{background:#86B3F5}
+
+/* answer controls */
+.radios{display:flex;gap:16px}
+.radio{flex:1;display:flex;gap:12px;align-items:flex-start;text-align:left;font-size:14px;line-height:20px;color:var(--fg-2)}
+.circ{width:20px;height:20px;border-radius:999px;background:var(--surface);border:1px solid var(--line-3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sel .circ{border:2px solid var(--accent-dim)}
+.sel .circ::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent-dim)}
+.radio.sel{color:var(--fg)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line-2);font-size:14px;line-height:20px;color:var(--fg-2);min-width:0}
+.tile:hover{border-color:var(--line)}
+.tile.sel{background:var(--tile-sel);border-color:var(--accent)}
+.box{width:20px;height:20px;border-radius:4px;background:var(--surface);border:1px solid var(--line-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent-dim)}
+.box svg{width:14px;height:14px;visibility:hidden}
+.tile.sel .box{border:2px solid var(--accent-dim)}
+.tile.sel .box svg{visibility:visible}
+.stepper{display:inline-flex;align-items:center;gap:12px;padding:4px 16px 4px 4px;border-radius:999px;background:var(--inset);align-self:flex-start}
+.sbtn{width:36px;height:36px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent-2)}
+.sbtn:hover{background:var(--surface)}
+.sbtn:disabled{opacity:.35;cursor:default}
+.sval{font-size:30px;line-height:36px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
+.sunit{font-size:14px;line-height:20px;color:var(--fg-3)}
+.slider{display:flex;flex-direction:column;gap:12px}
+.slider .vr{display:flex;align-items:center;gap:16px}
+.slider .vr span{flex:1;font-size:14px;line-height:20px;color:var(--fg-2)}
+.slider .vr b{font-size:16px;line-height:24px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent-2) var(--p),var(--line-3) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent-2) var(--p),var(--line-3) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent-2);border:2px solid var(--white);margin-top:-8px;box-shadow:0 1px 2px #9BB3FC24}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent-2);border:2px solid var(--white)}
+.textin{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--fg);font:400 16px/24px var(--sans);outline:0}
+.textin:focus{border-color:var(--accent-2)}
+
+/* thumb zone + sheets */
+.thumb{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 40px #000000D9;padding:24px 24px 12px;display:flex;flex-direction:column;gap:12px}
+.planbar{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.planbar .sum{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.vrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pval{font-size:16px;line-height:24px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pmuted{font-size:14px;line-height:20px;color:var(--fg-3)}
+.planbar>svg{color:var(--fg-3)}
+.badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge.pos{background:var(--pos-bg);color:var(--pos)}
+.badge.neg{background:var(--neg-bg);color:var(--neg)}
+.badge.neu{background:transparent;color:var(--fg-3);padding-left:4px}
+.actions{display:flex;gap:12px;align-items:center}
+.btn-p{flex:1;height:36px;border-radius:999px;background:var(--accent);color:var(--black);font-size:14px;font-weight:500}
+.btn-p:hover{background:var(--accent-2)}
+.btn-t{height:36px;padding:0 16px;border-radius:999px;color:var(--accent-2);font-size:14px;font-weight:500;white-space:nowrap}
+.btn-t:hover{background:var(--surface-2)}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:88%;overflow-y:auto;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 40px #000000D9;padding-bottom:12px;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.shdr{display:flex;align-items:center;justify-content:space-between;padding:24px 12px 0 24px}
+.iconbtn{width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--accent-2)}
+.iconbtn:hover{background:var(--surface-2)}
+.sbody{display:flex;flex-direction:column;gap:24px;padding:12px 24px 0}
+.impact{display:flex;flex-direction:column;gap:2px}
+.kept{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--fg-3)}
+.sactions{padding:24px 24px 12px}
+.pbody{display:flex;flex-direction:column;gap:16px;padding:8px 24px 0}
+.stat{display:flex;flex-direction:column;gap:4px}
+.statv{font-size:30px;line-height:36px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.caption{font-size:12px;line-height:16px;color:var(--fg-3);margin:0}
+.hair{height:1px;background:var(--line-2)}
+.smap{display:flex;flex-direction:column;gap:4px}
+.srow{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:20px;color:var(--fg-3)}
+.srow span{flex:1}
+.srow em{font-style:normal;font-size:12px;line-height:16px;color:var(--fg-3)}
+.srow.done{color:var(--fg-2)}.srow.done svg{color:var(--pos)}
+.srow.cur{color:var(--fg);font-weight:600}.srow.cur svg{color:var(--accent-2)}
+.srow.up svg{color:var(--icon-off)}
+
+.toast{position:absolute;left:50%;top:60px;transform:translate(-50%,-8px);z-index:20;background:var(--surface);border:1px solid var(--line);color:var(--fg-2);font-size:13px;line-height:18px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* mock Safari bar */
+.safari{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--safari);border-top:.33px solid var(--safari-line);display:flex;flex-direction:column;gap:8px;z-index:30}
+.url{margin:0 16px;height:36px;border-radius:12px;background:var(--safari-pill);display:flex;align-items:center;justify-content:center;gap:4px;font:400 14px/20px var(--ui);color:var(--white)}
+.url svg{width:11px;height:11px;color:#98989E}
+.tb{display:flex;justify-content:space-between;padding:0 24px;color:var(--safari-blue)}
+.tb svg{width:20px;height:20px}
+.tb .off{color:var(--safari-off)}
+
+@media (prefers-reduced-motion:reduce){
+  .screen,.sheet,.scrim,.toast,.seg i,.cmp .trk i{transition:none}
+  .typing i{animation:none;opacity:.7}
+}
+</style>
+
+<div class="stage">
+  <aside class="rail" aria-label="Prototype controls">
+    <div class="eb">Evergreen · Q&amp;A variation B</div>
+    <h1>Detailed plan, mobile flow</h1>
+    <p>Tap through it like the real thing. Your answers set the plan number, so every estimate and change badge updates as you go.</p>
+    <div class="lbl">Jump to a screen</div>
+    <ol class="jumps" id="jumps"></ol>
+    <button class="restart" type="button" data-act="restart"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Start over</button>
+    <p class="fine">Screens and copy follow gen-ui-canvas.pen. Plan numbers come from a simple stand-in model tuned to match the mockups ($7,730 → $8,620).</p>
+  </aside>
+
+  <div class="phone-wrap" id="phoneWrap">
+    <div class="phone" id="phone">
+      <div class="app" id="app">
+        <section class="screen" id="chat" aria-label="Chat">
+          <div class="msgs" id="msgs"></div>
+          <form class="inputwrap" id="chatForm" autocomplete="off">
+            <div class="inputfield">
+              <input id="chatInput" type="text" placeholder="Ask me any financial question..." aria-label="Message">
+              <div class="rowbtns">
+                <button type="button" class="voice" aria-label="Voice input" data-act="voice"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+                <button type="submit" class="send" id="sendBtn" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+              </div>
+            </div>
+          </form>
+          <button class="fab r1" type="button" aria-label="Open navigation" data-act="menu"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+        </section>
+
+        <section class="screen" id="qa" aria-label="Detailed plan questions" inert>
+          <div class="feed" id="feed"><div class="canvas" id="canvas"></div></div>
+          <div class="thumb" id="thumb"></div>
+          <button class="back" id="backBtn" type="button" aria-label="Back to chat" data-act="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
+          <button class="fab r1" type="button" aria-label="Open navigation" data-act="menu"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+          <div class="scrim" id="scrim" data-act="sheet-close"></div>
+          <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+        </section>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+      <div class="safari" aria-hidden="true">
+        <div class="url"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>evergreen.ai</div>
+        <div class="tb">
+          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          <svg class="i off" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          <svg class="i" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+          <svg class="i" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <svg class="i" viewBox="0 0 24 24"><path d="M4 10c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2"/><path d="M10 16c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2"/><rect width="8" height="8" x="14" y="14" rx="2"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const IC = {
+  arrowL:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  list:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  up:'<path d="m18 15-6-6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  cCheck:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  cDot:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  circle:'<circle cx="12" cy="12" r="10"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'
+};
+const ic = (k, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const fmt$ = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1e6 ? '$' + (n/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : n >= 1000 ? '$' + (n % 1000 ? (n/1000).toFixed(1) : n/1000) + 'k' : '$' + n;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const SECTIONS = [
+  {id:'about', name:'About you', min:1},
+  {id:'income', name:'Income', min:3},
+  {id:'savings', name:'Savings & debt', min:2},
+  {id:'goals', name:'Goals', min:1},
+  {id:'review', name:'Review', min:1}
+];
+const SOURCES = [
+  {k:'dividends', label:'Dividends', story:'dividends', q:'dividends'},
+  {k:'rental', label:'Rental income', story:'rental income', q:'rental'},
+  {k:'pension', label:'Pension', story:'a pension', q:'pension'},
+  {k:'ss', label:'Social Security', story:'Social Security', q:'ss'},
+  {k:'business', label:'Business', story:'business income', q:'business'},
+  {k:'other', label:'Other income', story:'other income', q:'otherInc'}
+];
+const RAISE = {same:'steady pay', some:'some raises', strong:'strong raises'};
+const GOAL = {travel:()=>'travel', family:()=>'spend time with family', home:o=>`stay in ${o} home`, giving:()=>'give back'};
+const ssBenefit = a => a <= 67 ? 2810 - (67 - a) * 168 : 2810 + (a - 67) * 223;
+
+const Q = {
+  name:{sec:'about', type:'text', q:'What should I call you?', help:'This is the name your plan uses.', short:'your name'},
+  age:{sec:'about', type:'stepper', q:'How old are you?', help:'Your age sets how many years your savings have to grow.', min:18, max:80, unit:'years old', def:52, short:'your age'},
+  who:{sec:'about', type:'radio', q:"Who's this plan for?", help:'With a partner, I plan for both incomes, both retirements and the costs you share.', opts:[['me','Just me'],['partner','Me and a partner']], def:'partner', why:'A partner changes nearly every number.', short:"who it's for"},
+  kids:{sec:'about', type:'radio', q:'Do you have children?', help:'Include children you support now or plan to.', opts:[['no','No'],['yes','Yes']], def:'no', why:'Children change what you spend now and what you can put away.', short:'children'},
+  salary:{sec:'income', type:'slider', q:'How much do you earn a year?', help:'Before taxes. Count bonuses you can rely on.', label:'Salary and bonus, per year', min:20000, max:300000, step:1000, def:100000, why:'Your income sets how much you can save, and how much you’ll want to replace once you stop working.', short:'your income'},
+  outside:{sec:'income', type:'multi', q:'Any other income coming in?', help:'Check all that apply. I’ll ask one quick question about each.', def:['dividends','ss','other'], why:'Other income can cover part of retirement, so your savings have less to do.', short:'other income'},
+  dividends:{sec:'income', type:'slider', follow:'dividends', q:'About how much do dividends pay you a year?', help:'A rough number is fine. Last year’s tax forms have it.', label:'Dividends, per year', min:0, max:50000, step:500, def:6000, why:'Dividends can keep paying in retirement without selling what you own.', short:'dividends'},
+  rental:{sec:'income', type:'slider', follow:'rental', q:'How much rental income do you get a year?', help:'After repairs, property tax and other costs.', label:'Rental income, per year', min:0, max:100000, step:1000, def:12000, why:'Rent can keep coming in after you stop working.', short:'rental income'},
+  pension:{sec:'income', type:'slider', follow:'pension', q:'How much will your pension pay each month?', help:'Your plan statement shows this. An estimate is fine.', label:'Pension, per month', min:0, max:6000, step:50, def:1500, why:'A pension is steady income your savings don’t have to cover.', short:'your pension'},
+  ss:{sec:'income', type:'stepper', follow:'ss', q:'When do you plan to start Social Security?', help:'Starting later raises your monthly benefit, up to age 70.', min:62, max:70, unit:'years old', def:67, why:'Each year you wait past 67 raises your benefit about 8%, up to age 70.', short:'Social Security'},
+  business:{sec:'income', type:'slider', follow:'business', q:'How much does your business pay you a year?', help:'What you take home from it, before taxes.', label:'Business income, per year', min:0, max:200000, step:1000, def:20000, why:'If the business keeps running, it can pay you in retirement too.', short:'business income'},
+  otherInc:{sec:'income', type:'slider', follow:'other', q:'How much other income do you get a year?', help:'Side work, royalties or anything else that comes in regularly.', label:'Other income, per year', min:0, max:100000, step:500, def:9000, why:'Even small, regular income adds up over a long retirement.', short:'other income'},
+  partnerIncome:{sec:'income', type:'slider', q:'What does your partner earn a year?', help:'Before taxes. Include bonuses they can rely on.', label:'Partner’s salary, per year', min:0, max:300000, step:1000, def:85000, why:'Two incomes mean two retirements to plan for, and more to save toward them.', short:'your partner’s income'},
+  raises:{sec:'income', type:'tiles', q:'How do you expect your pay to change?', help:'Think about the next ten years or so.', opts:[['same','About the same'],['some','Some raises'],['strong','Strong raises']], def:'some', why:'Raises add up. Even small ones change what you can save before you retire.', short:'your raises'},
+  saved:{sec:'savings', type:'slider', q:'How much have you saved for retirement?', help:'401(k), IRAs and other investment accounts. A rough number is fine.', label:'Saved so far', min:0, max:2000000, step:10000, def:640000, why:'What you’ve saved already does the most work, because it has the longest to grow.', short:'your savings'},
+  owe:{sec:'savings', type:'slider', q:'How much do you owe on your home?', help:'Your mortgage balance. Put $0 if you rent or own your home outright.', label:'Mortgage balance', min:0, max:800000, step:5000, def:180000, why:'Paying off your home before you retire lowers what you need each month.', short:'your mortgage'},
+  retire:{sec:'goals', type:'stepper', q:'When do you want to retire?', help:'This is the age your plan works toward. You can change it later.', min:55, max:75, unit:'years old', def:67, why:'Each extra year of work adds savings and gives them one less year to cover.', short:'your retirement age'},
+  goal:{sec:'goals', type:'tiles', q:'What matters most in retirement?', help:'Pick the one that matters most. I’ll plan around it.', opts:[['travel','Travel'],['family','Family'],['home','Staying home'],['giving','Giving back']], def:'travel', why:'Your goals shape what a comfortable month looks like.', short:'your goal'},
+  review:{sec:'review', type:'review', q:'Does this sound right?', help:'Change anything above, then build your plan. You can come back and edit it anytime.', short:'your review'}
+};
+
+let S;
+function fresh(){
+  return {
+    screen:'chat', answers:{name:'Sarah', age:52}, answered:new Set(['name','age']),
+    cur:'who', draft:'partner', skipped:new Set(), first:null, last:null, sheet:null, done:false, storyOpen:false,
+    chat:[
+      {r:'user', t:'Help me build a long-term financial projection.'},
+      {r:'ai', t:'Lifetime plan. Explore your financial futures with the sliders in your feed.'},
+      {chip:'lifetime'},
+      {r:'user', t:"Let's build a detailed plan."},
+      {r:'ai', t:"Detailed plan. I'll ask one question at a time and show how each answer changes your plan."},
+      {chip:'detailed'}
+    ],
+    chips:['How long will this take?','Why do you need this?','Can I skip questions?']
+  };
+}
+const clone = v => Array.isArray(v) ? v.slice() : v;
+const val = q => q in S.answers ? S.answers[q] : Q[q].def;
+const has = q => S.answered.has(q);
+
+function followups(){
+  if (S.skipped.has('outside')) return [];
+  const picked = has('outside') ? val('outside') : (S.cur === 'outside' ? S.draft : Q.outside.def);
+  // Until the multi-select is answered, hold one slot so the section count reads "of 5" like the mockups.
+  if (!has('outside')) return picked.length ? ['pending'] : [];
+  return SOURCES.filter(s => picked.includes(s.k)).map(s => s.q);
+}
+function sectionQs(sec){
+  if (sec === 'about') return ['who','kids'];
+  if (sec === 'income'){
+    const a = ['salary','outside'], f = followups();
+    if (f.length) a.push(f);
+    if (val('who') === 'partner') a.push('partnerIncome');
+    a.push('raises');
+    return a;
+  }
+  if (sec === 'savings') return ['saved','owe'];
+  if (sec === 'goals') return ['retire','goal'];
+  return ['review'];
+}
+function steps(){
+  const out = [];
+  SECTIONS.forEach((s, si) => {
+    const qs = sectionQs(s.id);
+    qs.forEach((item, i) => {
+      const g = Array.isArray(item) ? item : [item];
+      g.forEach((qid, gi) => out.push({qid, sec:s.id, si, pos:i+1, count:qs.length, group:Array.isArray(item) ? g : null, gi}));
+    });
+  });
+  return out;
+}
+const stepOf = q => steps().find(s => s.qid === q);
+
+/* Stand-in plan model, tuned so the mockups' numbers come out exactly. */
+function estimate(over = {}){
+  const g = q => q in over ? over[q] : val(q);
+  const h = q => q in over || has(q);
+  if (!h('salary')) return null;
+  let e = 7730;
+  if (h('who') && g('who') === 'me') e -= 2650;
+  if (h('kids') && g('kids') === 'yes') e -= 280;
+  e += (52 - g('age')) * 110;
+  e += (g('salary') - 100000) * 0.024;
+  if (h('outside')){
+    const sel = g('outside');
+    if (sel.includes('dividends') && h('dividends')) e += g('dividends') / 12 * 0.42;
+    if (sel.includes('rental') && h('rental')) e += g('rental') / 12 * 0.15;
+    if (sel.includes('pension') && h('pension')) e += g('pension') * 0.27;
+    if (sel.includes('business') && h('business')) e += g('business') / 12 * 0.15;
+    if (sel.includes('other') && h('otherInc')) e += g('otherInc') / 12 * 0.08;
+    if (sel.includes('ss') && h('ss')) e += ssBenefit(g('ss')) - 2810;
+  }
+  if (h('partnerIncome') && g('who') === 'partner') e += (g('partnerIncome') - 85000) * 0.024;
+  if (h('raises')) e += {same:0, some:120, strong:260}[g('raises')];
+  if (h('saved')) e += (g('saved') - 600000) * 0.008;
+  if (h('owe')) e -= g('owe') / 3000;
+  if (h('retire')) e += (g('retire') - 67) * 340;
+  return Math.max(0, Math.round(e / 10) * 10);
+}
+
+function minutesLeft(){
+  const st = stepOf(S.cur);
+  let m = 0;
+  SECTIONS.forEach((s, i) => {
+    if (i > st.si) m += s.min;
+    else if (i === st.si) m += Math.round(s.min * (st.count - st.pos) / st.count);
+  });
+  return Math.max(1, m);
+}
+
+/* ---------- state changes ---------- */
+function setCur(q){ S.cur = q; S.draft = clone(val(q)); S.storyOpen = false; }
+function commit(q, v, kind){
+  const before = estimate();
+  S.answers[q] = clone(v); S.answered.add(q);
+  const after = estimate();
+  if (before === null && after !== null){ S.first = after; S.last = {kind:'first'}; }
+  else if (after !== null) S.last = {kind, amt: after - before};
+}
+function advance(){
+  const st = steps(), i = st.findIndex(s => s.qid === S.cur);
+  if (i >= 0 && st[i+1]) setCur(st[i+1].qid);
+  $('feed').scrollTop = 0; $('backBtn').classList.remove('raised');
+}
+function repairCur(){
+  if (stepOf(S.cur)) return;
+  const st = steps(), i = st.findIndex(s => s.qid === 'outside');
+  setCur(st[i+1].qid);
+}
+
+/* ---------- rendering: chat ---------- */
+function renderChat(){
+  const out = [];
+  for (const m of S.chat){
+    if (m.chip){
+      const label = m.chip === 'lifetime' ? 'LIFETIME PLAN' : 'DETAILED PLAN';
+      out.push(`<button type="button" class="cchip" data-act="${m.chip === 'lifetime' ? 'lifetime' : 'open-qa'}">${ic('arrowL')}${label}${ic(m.chip === 'lifetime' ? 'dash' : 'list')}</button>`);
+    } else if (m.typing){
+      out.push(`<div class="m-ai" aria-label="Typing"><span class="typing"><i></i><i></i><i></i></span></div>`);
+    } else if (m.r === 'user'){
+      out.push(`<div class="m-user"><div class="b">${esc(m.t)}</div></div>`);
+    } else out.push(`<div class="m-ai">${esc(m.t)}</div>`);
+  }
+  if (S.chips.length) out.push(`<div class="pchips">${S.chips.map(c => `<button type="button" class="pchip" data-act="prompt" data-text="${esc(c)}">${esc(c)}</button>`).join('')}</div>`);
+  const el = $('msgs'); el.innerHTML = out.join(''); el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- rendering: Q&A ---------- */
+function token(q, text){ return `<button type="button" class="tok" data-act="edit" data-q="${q}">${esc(text)}</button>`; }
+function listJoin(a){ return a.length < 2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1]; }
+function storyHTML(){
+  const we = has('who') && val('who') === 'partner';
+  const P = we ? 'We' : 'I', our = we ? 'our' : 'my';
+  let s = `I'm ${token('name', val('name'))}, ${token('age', val('age'))}`;
+  if (has('who')) s += we ? `, with ${token('who','a partner')}` : `, planning ${token('who','just for me')}`;
+  if (has('kids')) s += (has('who') ? ' and ' : ', with ') + token('kids', val('kids') === 'yes' ? 'children' : 'no children');
+  s += '.';
+  if (has('salary')){
+    s += ` I earn ${token('salary', fmt$(val('salary')))} a year`;
+    if (has('outside')){
+      const sel = SOURCES.filter(o => val('outside').includes(o.k));
+      if (sel.length) s += ', plus ' + listJoin(sel.map(o => token('outside', o.story) + (o.k === 'ss' && has('ss') ? ` at ${token('ss', val('ss'))}` : '')));
+      else s += `, and ${token('outside','nothing else')}`;
+    }
+    s += '.';
+  }
+  if (we && has('partnerIncome')) s += ` My partner earns ${token('partnerIncome', fmt$(val('partnerIncome')))}.`;
+  if (has('raises')) s += ` I expect ${token('raises', RAISE[val('raises')])}.`;
+  if (has('saved') || has('owe')){
+    s += ` ${P}`;
+    if (has('saved')) s += ` have ${token('saved', fmt$(val('saved')))} saved`;
+    if (has('owe')) s += (has('saved') ? ' and' : '') + ` owe ${token('owe', val('owe') > 0 ? fmt$(val('owe')) : 'nothing')} on ${our} home`;
+    s += '.';
+  }
+  if (has('retire') || has('goal')){
+    s += ` ${P} want to`;
+    if (has('retire')) s += ` retire at ${token('retire', val('retire'))}`;
+    if (has('goal')) s += (has('retire') ? ' and ' : ' ') + token('goal', GOAL[val('goal')](our));
+    s += '.';
+  }
+  return s;
+}
+
+function control(q, v, ctx){
+  const d = Q[q], c = `data-ctx="${ctx}" data-q="${q}"`;
+  if (d.type === 'radio') return `<div class="radios" role="radiogroup" aria-label="${esc(d.q)}">${d.opts.map(([k,l]) =>
+    `<button type="button" role="radio" aria-checked="${v===k}" class="radio ${v===k?'sel':''}" data-act="opt" data-v="${k}" ${c}><span class="circ"></span>${esc(l)}</button>`).join('')}</div>`;
+  if (d.type === 'tiles') return `<div class="tiles" role="radiogroup" aria-label="${esc(d.q)}">${d.opts.map(([k,l]) =>
+    `<button type="button" role="radio" aria-checked="${v===k}" class="tile ${v===k?'sel':''}" data-act="opt" data-v="${k}" ${c}><span class="circ"></span>${esc(l)}</button>`).join('')}</div>`;
+  if (d.type === 'multi') return `<div class="tiles">${SOURCES.map(o => { const on = v.includes(o.k);
+    return `<button type="button" role="checkbox" aria-checked="${on}" class="tile ${on?'sel':''}" data-act="multi" data-v="${o.k}" ${c}><span class="box">${ic('check')}</span>${esc(o.label)}</button>`; }).join('')}</div>`;
+  if (d.type === 'stepper') return `<div class="stepper"><button type="button" class="sbtn" aria-label="Decrease" data-act="step" data-v="-1" ${c} ${v<=d.min?'disabled':''}>${ic('minus')}</button><span class="sval" aria-live="polite">${v}</span><button type="button" class="sbtn" aria-label="Increase" data-act="step" data-v="1" ${c} ${v>=d.max?'disabled':''}>${ic('plus')}</button><span class="sunit">${d.unit}</span></div>`;
+  if (d.type === 'slider'){ const p = (v - d.min) / (d.max - d.min) * 100;
+    return `<div class="slider"><div class="vr"><span>${esc(d.label)}</span><b data-out="${ctx}">${fmtK(v)}</b></div><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}" style="--p:${p}%" aria-label="${esc(d.label)}" ${c}></div>`; }
+  if (d.type === 'text') return `<input class="textin" type="text" value="${esc(v)}" aria-label="${esc(d.q)}" ${c}>`;
+  return '';
+}
+
+function whyHTML(q, v){
+  const d = Q[q];
+  if (!d.why) return '';
+  let extra = '';
+  if (q === 'ss'){
+    const a = v === 70 ? 67 : v, max = ssBenefit(70);
+    extra = [[a, false], [70, true]].map(([age, hi]) => `<div class="cmp"><div class="row"><span>Start at ${age}</span><b>${fmt$(ssBenefit(age))}/mo</b></div><div class="trk ${hi?'hi':''}"><i style="width:${ssBenefit(age)/max*100}%"></i></div></div>`).join('');
+  }
+  return `<div class="why"><div class="cap">Why we ask</div><p>${esc(d.why)}</p>${extra}</div>`;
+}
+
+function badge(amt, suffix){
+  if (!amt) return `<span class="badge neu">No change</span>`;
+  return amt > 0 ? `<span class="badge pos">▲ ${fmt$(amt)} ${suffix}</span>` : `<span class="badge neg">▼ ${fmt$(-amt)} ${suffix}</span>`;
+}
+function lastBadge(){
+  const l = S.last;
+  if (!l || l.kind === 'first') return `<span class="badge neu">First estimate</span>`;
+  return badge(l.amt, l.kind === 'change' ? 'from your last change' : 'from your last answer');
+}
+
+function renderQA(){
+  const st = stepOf(S.cur), d = Q[S.cur], isReview = S.cur === 'review';
+  const sec = SECTIONS[st.si];
+  const allSteps = steps(), firstStep = allSteps[0].qid === S.cur && !S.answered.has('who');
+  const segs = SECTIONS.map((s, i) => i < st.si ? `<span class="seg done"></span>` :
+    i === st.si ? `<span class="seg"><i style="width:${isReview ? 24 : Math.max(6, (st.pos - .4) / st.count * 24)}px"></i></span>` : `<span class="seg"></span>`).join('');
+  const onlyProfile = [...S.answered].every(q => q === 'name' || q === 'age');
+  let track = '';
+  if (st.group){
+    track = `<div class="track"><div class="cap">Outside income · ${st.gi + 1} of ${st.group.length}</div><div class="tsteps">${st.group.map((q, i) => {
+      const cls = i < st.gi ? 'done' : i === st.gi ? 'cur' : 'up', icon = i < st.gi ? 'cCheck' : i === st.gi ? 'cDot' : 'circle';
+      const lbl = SOURCES.find(o => o.q === q).label;
+      return `<span class="tstep ${cls}">${ic(icon)}${lbl}</span>${i < st.group.length - 1 ? '<span class="dash"></span>' : ''}`; }).join('')}</div></div>`;
+  }
+  $('canvas').innerHTML = `
+    <header class="chead">
+      <div class="eyebrow">PLAN · DETAILED PLAN</div>
+      <h1 class="title">Let's build your detailed plan.</h1>
+      ${firstStep ? `<p class="deck">I'll ask what I need one question at a time, and show how each answer changes your plan.</p>` : ''}
+    </header>
+    <div class="rulestrip"><div class="rule"></div>
+      <div class="strip"><div><b>${sec.name}</b> <span>· ${isReview ? 'last step' : `${st.pos} of ${st.count}`}</span></div><div class="segs" aria-hidden="true">${segs}</div></div>
+    </div>
+    <section class="story" aria-label="What I know so far">
+      <div class="shead"><span class="cap">What I know so far</span><span class="hint">${onlyProfile ? 'From your profile · tap to change' : 'Tap an answer to change it'}</span></div>
+      <div class="lines-wrap"><div class="lines ${isReview || S.storyOpen ? '' : 'clamp'}" id="lines">${storyHTML()}</div>
+        <button type="button" class="showall" id="showall" data-act="story-open" hidden>Show all</button></div>
+      ${S.storyOpen && !isReview ? `<button type="button" class="lessbtn" data-act="story-close">Show less</button>` : ''}
+    </section>
+    <div class="topic">${track}
+      <div class="focus">
+        <div class="qhead"><h2 class="qtext ${d.q.length > 34 ? 'long' : ''}">${esc(d.q)}</h2><p class="qhelp">${esc(d.help)}</p></div>
+        ${isReview ? '' : `<div id="mainCtl">${control(S.cur, S.draft, 'main')}</div>`}
+      </div>
+    </div>
+    ${isReview ? '' : `<div id="mainWhy">${whyHTML(S.cur, S.draft)}</div>`}`;
+  const lines = $('lines');
+  if (lines.classList.contains('clamp')) $('showall').hidden = lines.scrollHeight <= lines.clientHeight + 2;
+  renderThumb();
+}
+
+function renderThumb(){
+  const isReview = S.cur === 'review', est = estimate();
+  let label, value;
+  if (est === null){ label = 'Your plan, so far'; value = `<span class="pmuted">Takes shape as you answer · about ${minutesLeft()} min</span>`; }
+  else if (isReview){ label = `Your plan · retirement income at ${val('retire')}`; value = `<span class="pval">${fmt$(est)}/mo</span>${badge(est - S.first, 'since your first estimate')}`; }
+  else { label = 'Your plan, so far · retirement income'; value = `<span class="pval">${fmt$(est)}/mo</span>${lastBadge()}`; }
+  $('thumb').innerHTML = `
+    <button type="button" class="planbar" data-act="plan-open" aria-label="Expand your plan so far">
+      <span class="sum"><span class="cap">${label}</span><span class="vrow">${value}</span></span>${ic('up')}
+    </button>
+    <div class="actions">${isReview
+      ? `<button type="button" class="btn-p" data-act="build">${S.done ? 'Update my plan' : 'Build my plan'}</button>`
+      : `<button type="button" class="btn-p" data-act="continue">Continue</button><button type="button" class="btn-t" data-act="skip">Skip for now</button>`}</div>`;
+  requestAnimationFrame(() => $('feed').style.setProperty('--thumb-pad', ($('thumb').offsetHeight + 32) + 'px'));
+}
+
+/* ---------- rendering: sheets ---------- */
+function renderSheet(){
+  const sh = $('sheet'), on = !!S.sheet;
+  sh.classList.toggle('on', on); $('scrim').classList.toggle('on', on);
+  if (!on){ sh.setAttribute('aria-hidden','true'); return; }
+  sh.removeAttribute('aria-hidden');
+  if (S.sheet.type === 'plan') return renderPlanSheet();
+  const q = S.sheet.q, d = Q[q];
+  sh.setAttribute('aria-label', 'Change an answer');
+  sh.innerHTML = `
+    <div class="shdr"><span class="cap">Change an answer · ${SECTIONS.find(s => s.id === d.sec).name}</span><button type="button" class="iconbtn" data-act="sheet-close" aria-label="Close without changes">${ic('x')}</button></div>
+    <div class="sbody">
+      <div class="qhead"><h2 class="qtext">${esc(d.q)}</h2><p class="qhelp">${esc(d.help)}</p></div>
+      <div id="sheetCtl">${control(q, S.sheet.draft, 'sheet')}</div>
+      <div id="impact"></div>
+      <div class="kept">${ic('undo')}<span>Saving brings you back to ${S.cur === 'review' ? 'your review' : esc(Q[S.cur].short)}.</span></div>
+    </div>
+    <div class="actions sactions"><button type="button" class="btn-p" data-act="sheet-save">Save change</button><button type="button" class="btn-t" data-act="sheet-close">Cancel</button></div>`;
+  renderImpact();
+}
+function renderImpact(){
+  const el = $('impact'); if (!el) return;
+  const q = S.sheet.q, now = estimate();
+  if (q === 'name'){ el.innerHTML = ''; return; }
+  const next = estimate({[q]: S.sheet.draft});
+  el.innerHTML = next === null ? `<div class="impact"><span class="cap">Your plan with this change</span><span class="pmuted">Your estimate appears once you add your income.</span></div>`
+    : `<div class="impact"><span class="cap">Your plan with this change</span><span class="vrow"><span class="pval">${fmt$(next)}/mo</span>${now === null ? '' : badge(next - now, 'from this change')}</span></div>`;
+}
+function renderPlanSheet(){
+  const est = estimate(), st = stepOf(S.cur);
+  $('sheet').setAttribute('aria-label', 'Your plan, so far');
+  const rows = SECTIONS.map((s, i) => {
+    const cls = i < st.si ? 'done' : i === st.si ? 'cur' : 'up';
+    const meta = i < st.si ? 'Done' : i === st.si ? (s.id === 'review' ? 'Now' : `${st.pos} of ${st.count}`) : `${s.min} min`;
+    return `<div class="srow ${cls}">${ic(cls === 'done' ? 'cCheck' : cls === 'cur' ? 'cDot' : 'circle')}<span>${s.name}</span><em>${meta}</em></div>`;
+  }).join('');
+  $('sheet').innerHTML = `
+    <div class="shdr"><span class="cap">Your plan, so far</span><button type="button" class="iconbtn" data-act="sheet-close" aria-label="Collapse, back to the question">${ic('down')}</button></div>
+    <div class="pbody">
+      <div class="stat"><span class="cap">Retirement income at ${val('retire')}</span>
+        ${est === null ? `<span class="statv">—</span><p class="caption">Answer a few questions and your estimate shows up here.</p>`
+          : `<span class="statv">${fmt$(est)}/mo</span>${S.cur === 'review' ? badge(est - S.first, 'since your first estimate') : lastBadge()}<p class="caption">Updates as you answer. Estimates in today's dollars.</p>`}
+      </div>
+      <div class="hair"></div>
+      <div class="smap"><span class="cap">Sections · about ${minutesLeft()} min left</span>${rows}</div>
+    </div>`;
+}
+
+function render(){
+  const qaOn = S.screen === 'qa';
+  $('qa').classList.toggle('on', qaOn);
+  $('qa').inert = !qaOn; $('chat').inert = qaOn;
+  renderChat(); renderQA(); renderSheet();
+}
+
+/* ---------- interaction ---------- */
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function aiReply(text){
+  S.chat.push({typing:true}); renderChat();
+  setTimeout(() => { S.chat = S.chat.filter(m => !m.typing); S.chat.push({r:'ai', t:text}); renderChat(); }, reduced ? 0 : 700);
+}
+function promptReply(p){
+  const est = estimate(), r = val('retire');
+  switch (p){
+    case 'How long will this take?': return 'About 8 minutes. Five short sections, one question at a time. You can stop anytime and I’ll keep your place.';
+    case 'Why do you need this?': return 'Your income, savings and goals set how much you’ll have each month in retirement. The more I know, the closer the estimate.';
+    case 'Can I skip questions?': return 'Yes. Skip anything and I’ll use a typical number for now. You can fill it in later.';
+    case 'What if I retire at 65?': {
+      if (r === 65) return `You’re already planning to retire at 65. That gives you about ${fmt$(est)} a month.`;
+      const e = estimate({retire:65}), diff = est - e;
+      return `Retiring at 65 gives you about ${fmt$(e)} a month, ${fmt$(Math.abs(diff))} ${diff > 0 ? 'less' : 'more'} than retiring at ${r}.`;
+    }
+    case 'How do I raise that number?': {
+      const later = estimate({retire: Math.min(75, r + 2)}) - est;
+      const ss = val('outside').includes('ss') && val('ss') < 70 ? estimate({ss:70}) - est : 0;
+      return ss > 0
+        ? `Two things move it most. Starting Social Security at 70 adds about ${fmt$(ss)} a month. Working until ${Math.min(75, r + 2)} adds about ${fmt$(later)}.`
+        : `Working until ${Math.min(75, r + 2)} adds about ${fmt$(later)} a month. Saving an extra $100,000 before then adds about ${fmt$(800)}.`;
+    }
+    case 'Show me year by year': return 'The year-by-year view isn’t in this prototype yet. Tap Detailed plan above to review your answers.';
+  }
+  return 'This prototype only answers the suggested questions. Try one of those.';
+}
+
+function openEdit(q){ S.sheet = {type:'edit', q, draft: clone(val(q))}; renderSheet(); }
+function saveEdit(){
+  const {q, draft} = S.sheet;
+  if (q === 'name' && !String(draft).trim()){ toast('Add a name to save.'); return; }
+  commit(q, q === 'name' ? String(draft).trim() : draft, 'change');
+  repairCur();
+  if (S.cur === q) S.draft = clone(val(q));
+  S.sheet = null; renderQA(); renderSheet();
+}
+function build(){
+  const est = estimate(), again = S.done;
+  S.done = true; S.sheet = null;
+  S.chat.push({r:'user', t: again ? 'Update my plan.' : 'Build my plan.'});
+  S.chips = [];
+  S.screen = 'chat'; render();
+  const msg = again ? `I updated your plan. At ${val('retire')} you'd have about ${fmt$(est)} a month.`
+    : `Your detailed plan is ready. At ${val('retire')} you'd have about ${fmt$(est)} a month. Here's how the years play out.`;
+  S.chat.push({typing:true}); renderChat();
+  setTimeout(() => {
+    S.chat = S.chat.filter(m => !m.typing);
+    S.chat.push({r:'ai', t:msg}, {chip:'detailed'});
+    S.chips = ['What if I retire at 65?','How do I raise that number?','Show me year by year'];
+    renderChat();
+  }, reduced ? 0 : 800);
+}
+
+function draftGet(ctx){ return ctx === 'sheet' ? S.sheet.draft : S.draft; }
+function draftSet(ctx, v){ if (ctx === 'sheet') S.sheet.draft = v; else S.draft = v; }
+function rerenderCtl(ctx, q){
+  if (ctx === 'sheet'){ $('sheetCtl').innerHTML = control(q, S.sheet.draft, 'sheet'); renderImpact(); }
+  else { $('mainCtl').innerHTML = control(q, S.draft, 'main'); $('mainWhy').innerHTML = whyHTML(q, S.draft); }
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, ctx = el.dataset.ctx, q = el.dataset.q;
+  switch (act){
+    case 'open-qa': if (S.done) setCur('review'); S.screen = 'qa'; render(); break;
+    case 'back': S.sheet = null; S.screen = 'chat'; render(); break;
+    case 'menu': toast('The navigation menu isn’t part of this prototype.'); break;
+    case 'lifetime': toast('The lifetime plan isn’t part of this prototype.'); break;
+    case 'voice': toast('Voice input isn’t part of this prototype.'); break;
+    case 'prompt': { const p = el.dataset.text; S.chips = S.chips.filter(c => c !== p); S.chat.push({r:'user', t:p}); aiReply(promptReply(p)); break; }
+    case 'continue': commit(S.cur, S.draft, 'answer'); advance(); renderQA(); break;
+    case 'skip': S.skipped.add(S.cur); advance(); renderQA(); break;
+    case 'build': build(); break;
+    case 'edit': openEdit(q); break;
+    case 'sheet-save': saveEdit(); break;
+    case 'sheet-close': S.sheet = null; renderSheet(); break;
+    case 'plan-open': S.sheet = {type:'plan'}; renderSheet(); break;
+    case 'story-open': S.storyOpen = true; renderQA(); break;
+    case 'story-close': S.storyOpen = false; renderQA(); break;
+    case 'opt': draftSet(ctx, el.dataset.v); rerenderCtl(ctx, q); break;
+    case 'multi': { const cur = draftGet(ctx).slice(), k = el.dataset.v, i = cur.indexOf(k);
+      if (i >= 0) cur.splice(i, 1); else cur.push(k); draftSet(ctx, cur); rerenderCtl(ctx, q); break; }
+    case 'step': { const d = Q[q], v = Math.min(d.max, Math.max(d.min, draftGet(ctx) + Number(el.dataset.v)));
+      draftSet(ctx, v); rerenderCtl(ctx, q); break; }
+    case 'jump': preset(Number(el.dataset.n)); break;
+    case 'restart': preset(1); break;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.ctx) return;
+  const ctx = el.dataset.ctx, q = el.dataset.q, d = Q[q];
+  if (d.type === 'slider'){
+    const v = Number(el.value); draftSet(ctx, v);
+    el.style.setProperty('--p', (v - d.min) / (d.max - d.min) * 100 + '%');
+    const out = el.closest('.slider').querySelector('b'); out.textContent = fmtK(v);
+    if (ctx === 'sheet') renderImpact();
+  } else if (d.type === 'text'){ draftSet(ctx, el.value); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet){ S.sheet = null; renderSheet(); } });
+$('chatInput').addEventListener('input', e => $('sendBtn').classList.toggle('ready', !!e.target.value.trim()));
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('chatInput').value.trim(); if (!v) return;
+  $('chatInput').value = ''; $('sendBtn').classList.remove('ready');
+  S.chat.push({r:'user', t:v}); aiReply(promptReply(v));
+});
+
+/* ---------- presets: one per mockup ---------- */
+const JUMPS = ['Chat','First question','Pick what applies','Follow-up','Edit an answer','Plan so far','Review','Back in chat'];
+$('jumps').innerHTML = JUMPS.map((n, i) => `<li><button type="button" data-act="jump" data-n="${i+1}"><span class="n">${i+1}</span>${n}</button></li>`).join('');
+function ans(q, v, kind='answer'){ commit(q, v, kind); }
+function preset(n){
+  S = fresh();
+  if (n >= 3){ ans('who','partner'); ans('kids','no'); ans('salary',100000); }
+  if (n >= 4){ ans('outside',['dividends','ss','other']); ans('dividends',6000); }
+  if (n === 6 || n >= 7) ans('salary',110000,'change');
+  if (n >= 7){ ans('ss',67); ans('otherInc',9000); ans('partnerIncome',85000); ans('raises','some'); ans('saved',640000); ans('owe',180000); ans('retire',67); ans('goal','travel'); }
+  setCur(n <= 2 ? 'who' : n === 3 ? 'outside' : n <= 6 ? 'ss' : 'review');
+  S.screen = n === 1 ? 'chat' : 'qa';
+  if (n === 5) S.sheet = {type:'edit', q:'salary', draft:110000};
+  if (n === 6) S.sheet = {type:'plan'};
+  if (n === 8){
+    S.done = true; S.screen = 'chat'; S.chips = ['What if I retire at 65?','How do I raise that number?','Show me year by year'];
+    S.chat.push({r:'user', t:'Build my plan.'}, {r:'ai', t:`Your detailed plan is ready. At 67 you'd have about ${fmt$(estimate())} a month. Here's how the years play out.`}, {chip:'detailed'});
+  }
+  $('feed').scrollTop = 0;
+  render();
+}
+
+/* Fit the phone to the window on desktop. */
+function fit(){
+  const wrap = $('phoneWrap'), ph = $('phone');
+  if (innerWidth <= 520){ wrap.style.width = wrap.style.height = ''; ph.style.transform = ''; return; }
+  const s = Math.min(1, (innerHeight - 48) / 872);
+  ph.style.transform = s < 1 ? `scale(${s})` : '';
+  wrap.style.width = 393 * s + 'px'; wrap.style.height = 852 * s + 'px';
+}
+addEventListener('resize', fit); fit();
+$('feed').addEventListener('scroll', () => $('backBtn').classList.toggle('raised', $('feed').scrollTop > 8), {passive:true});
+preset(1);
+})();
+</script>
