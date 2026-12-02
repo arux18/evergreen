@@ -518,7 +518,14 @@ function storyHTML(){
     s += ` I earn ${token('salary', fmt$(val('salary')))} a year`;
     if (has('outside')){
       const sel = SOURCES.filter(o => val('outside').includes(o.k));
-      if (sel.length) s += ', plus ' + listJoin(sel.map(o => token('outside', o.story) + (o.k === 'ss' && has('ss') ? ` at ${token('ss', val('ss'))}` : '')));
+      // The name opens the "which income types" list; the amount (or age) opens that source's own question.
+      const per = {pension:' a month'};
+      const srcHTML = o => {
+        let h = token('outside', o.story);
+        if (!has(o.q)) return h;
+        return h + (o.k === 'ss' ? ` at ${token('ss', val('ss'))}` : ` of ${token(o.q, fmt$(val(o.q)))}${per[o.k] || ' a year'}`);
+      };
+      if (sel.length) s += ', plus ' + listJoin(sel.map(srcHTML));
       else s += `, and ${token('outside','nothing else')}`;
     }
     s += '.';
