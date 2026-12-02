@@ -144,7 +144,9 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .rule{height:2px;background:var(--line)}
 .strip{display:flex;align-items:center;justify-content:space-between}
 .strip b{font-weight:600;font-size:14px;line-height:20px;color:var(--fg)}
-.segs{display:flex;gap:4px}
+.sname{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mins{font-size:12px;line-height:16px;color:var(--fg-3)}
+.segs{display:flex;gap:4px;flex-shrink:0}
 .seg{width:24px;height:4px;border-radius:999px;background:var(--progress-track);overflow:hidden;position:relative}
 .seg.done{background:var(--accent-3)}
 .seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--accent-3);transition:width .3s}
@@ -222,12 +224,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* thumb zone + sheets */
 .thumb{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 40px #000000D9;padding:24px 24px 12px;display:flex;flex-direction:column;gap:12px}
-.planbar{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.planbar{display:flex;align-items:center;gap:12px;width:100%}
 .planbar .sum{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .vrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pval{font-size:16px;line-height:24px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pmuted{font-size:14px;line-height:20px;color:var(--fg-3)}
-.planbar>svg{color:var(--fg-3)}
 .badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .badge.pos{background:var(--pos-bg);color:var(--pos)}
 .badge.neg{background:var(--neg-bg);color:var(--neg)}
@@ -248,19 +249,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .impact{display:flex;flex-direction:column;gap:2px}
 .kept{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--fg-3)}
 .sactions{padding:24px 24px 12px}
-.pbody{display:flex;flex-direction:column;gap:16px;padding:8px 24px 0}
-.stat{display:flex;flex-direction:column;gap:4px}
-.statv{font-size:30px;line-height:36px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
-.caption{font-size:12px;line-height:16px;color:var(--fg-3);margin:0}
-.hair{height:1px;background:var(--line-2)}
-.smap{display:flex;flex-direction:column;gap:4px}
-.srow{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:20px;color:var(--fg-3)}
-.srow span{flex:1}
-.srow em{font-style:normal;font-size:12px;line-height:16px;color:var(--fg-3)}
-.srow.done{color:var(--fg-2)}.srow.done svg{color:var(--pos)}
-.srow.cur{color:var(--fg);font-weight:600}.srow.cur svg{color:var(--accent-2)}
-.srow.up svg{color:var(--icon-off)}
-
 .toast{position:absolute;left:50%;top:60px;transform:translate(-50%,-8px);z-index:20;background:var(--surface);border:1px solid var(--line);color:var(--fg-2);font-size:13px;line-height:18px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;width:max-content;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -613,7 +601,7 @@ function renderQA(){
       ${firstStep ? `<p class="deck">I'll ask what I need one question at a time, and show how each answer changes your plan.</p>` : ''}
     </header>
     <div class="rulestrip"><div class="rule"></div>
-      <div class="strip"><div><b>${sec.name}</b></div><div class="segs" aria-hidden="true">${segs}</div></div>
+      <div class="strip"><div class="sname"><b>${sec.name}</b><span class="mins">${minutesLeft() <= 1 ? 'Almost done' : `About ${minutesLeft()} min left`}</span></div><div class="segs" aria-hidden="true">${segs}</div></div>
     </div>
     <section class="story" aria-label="What I know so far">
       <div class="lines-wrap"><div class="lines ${isReview || S.storyOpen ? '' : 'clamp'}" id="lines">${storyHTML()}</div>
@@ -634,13 +622,11 @@ function renderQA(){
 function renderThumb(){
   const isReview = S.cur === 'review', est = estimate();
   let label, value;
-  if (est === null){ label = 'Your plan, so far'; value = `<span class="pmuted">Takes shape as you answer · about ${minutesLeft()} min</span>`; }
+  if (est === null){ label = 'Your plan, so far'; value = `<span class="pmuted">Takes shape as you answer</span>`; }
   else if (isReview){ label = `Your plan · retirement income at ${val('retire')}`; value = `<span class="pval">${fmt$(est)}/mo</span>${badge(est - S.first, 'since your first estimate')}`; }
   else { label = 'Your plan, so far · retirement income'; value = `<span class="pval">${fmt$(est)}/mo</span>${lastBadge()}`; }
   $('thumb').innerHTML = `
-    <button type="button" class="planbar" data-act="plan-open" aria-label="Expand your plan so far">
-      <span class="sum"><span class="cap">${label}</span><span class="vrow">${value}</span></span>${ic('up')}
-    </button>
+    <div class="planbar"><span class="sum"><span class="cap">${label}</span><span class="vrow">${value}</span></span></div>
     <div class="actions">${isReview
       ? `<button type="button" class="btn-p" data-act="build">${S.done ? 'Update my plan' : 'Build my plan'}</button>`
       : `<button type="button" class="btn-p" data-act="continue">Continue</button><button type="button" class="btn-t" data-act="skip">Skip for now</button>`}</div>`;
@@ -653,7 +639,6 @@ function renderSheet(){
   sh.classList.toggle('on', on); $('scrim').classList.toggle('on', on);
   if (!on){ sh.setAttribute('aria-hidden','true'); return; }
   sh.removeAttribute('aria-hidden');
-  if (S.sheet.type === 'plan') return renderPlanSheet();
   if (S.sheet.type === 'why') return renderWhySheet();
   const q = S.sheet.q, d = Q[q];
   sh.setAttribute('aria-label', 'Change an answer');
@@ -683,26 +668,6 @@ function renderWhySheet(){
     <div class="shdr"><span class="cap">Why we ask</span><button type="button" class="iconbtn" data-act="sheet-close" aria-label="Close">${ic('x')}</button></div>
     ${whyHTML(q, v)}`;
 }
-function renderPlanSheet(){
-  const est = estimate(), st = stepOf(S.cur);
-  $('sheet').setAttribute('aria-label', 'Your plan, so far');
-  const rows = SECTIONS.map((s, i) => {
-    const cls = i < st.si ? 'done' : i === st.si ? 'cur' : 'up';
-    const meta = i < st.si ? 'Done' : i === st.si ? (s.id === 'review' ? 'Now' : `${st.pos} of ${st.count}`) : `${s.min} min`;
-    return `<div class="srow ${cls}">${ic(cls === 'done' ? 'cCheck' : cls === 'cur' ? 'cDot' : 'circle')}<span>${s.name}</span><em>${meta}</em></div>`;
-  }).join('');
-  $('sheet').innerHTML = `
-    <div class="shdr"><span class="cap">Your plan, so far</span><button type="button" class="iconbtn" data-act="sheet-close" aria-label="Collapse, back to the question">${ic('down')}</button></div>
-    <div class="pbody">
-      <div class="stat"><span class="cap">Retirement income at ${val('retire')}</span>
-        ${est === null ? `<span class="statv">—</span><p class="caption">Answer a few questions and your estimate shows up here.</p>`
-          : `<span class="statv">${fmt$(est)}/mo</span>${S.cur === 'review' ? badge(est - S.first, 'since your first estimate') : lastBadge()}<p class="caption">Updates as you answer. Estimates in today's dollars.</p>`}
-      </div>
-      <div class="hair"></div>
-      <div class="smap"><span class="cap">Sections · about ${minutesLeft()} min left</span>${rows}</div>
-    </div>`;
-}
-
 function render(){
   const qaOn = S.screen === 'qa';
   $('qa').classList.toggle('on', qaOn);
@@ -790,7 +755,6 @@ document.addEventListener('click', e => {
     case 'edit': openEdit(q); break;
     case 'sheet-save': saveEdit(); break;
     case 'sheet-close': S.sheet = null; renderSheet(); break;
-    case 'plan-open': S.sheet = {type:'plan'}; renderSheet(); break;
     case 'why': S.sheet = {type:'why', q}; renderSheet(); break;
     case 'story-open': S.storyOpen = true; renderQA(); break;
     case 'story-close': S.storyOpen = false; renderQA(); break;
@@ -823,19 +787,18 @@ $('chatForm').addEventListener('submit', e => {
 });
 
 /* ---------- presets: one per mockup ---------- */
-const JUMPS = ['Chat','First question','Pick what applies','Follow-up','Edit an answer','Plan so far','Review','Back in chat'];
-$('jumps').innerHTML = JUMPS.map((n, i) => `<li><button type="button" data-act="jump" data-n="${i+1}"><span class="n">${i+1}</span>${n}</button></li>`).join('');
+const JUMPS = [[1,'Chat'],[2,'First question'],[3,'Pick what applies'],[4,'Follow-up'],[5,'Edit an answer'],[7,'Review'],[8,'Back in chat']];
+$('jumps').innerHTML = JUMPS.map(([n, name], i) => `<li><button type="button" data-act="jump" data-n="${n}"><span class="n">${i+1}</span>${name}</button></li>`).join('');
 function ans(q, v, kind='answer'){ commit(q, v, kind); }
 function preset(n){
   S = fresh();
   if (n >= 3){ ans('who','partner'); ans('kids','no'); ans('salary',100000); }
   if (n >= 4){ ans('outside',['dividends','ss','other']); ans('dividends',6000); }
-  if (n === 6 || n >= 7) ans('salary',110000,'change');
+  if (n >= 7) ans('salary',110000,'change');
   if (n >= 7){ ans('ss',67); ans('otherInc',9000); ans('partnerIncome',85000); ans('raises','some'); ans('saved',640000); ans('owe',180000); ans('retire',67); ans('goal','travel'); }
-  setCur(n <= 2 ? 'who' : n === 3 ? 'outside' : n <= 6 ? 'ss' : 'review');
+  setCur(n <= 2 ? 'who' : n === 3 ? 'outside' : n <= 5 ? 'ss' : 'review');
   S.screen = n === 1 ? 'chat' : 'qa';
   if (n === 5) S.sheet = {type:'edit', q:'salary', draft:110000};
-  if (n === 6) S.sheet = {type:'plan'};
   if (n === 8){
     S.done = true; S.screen = 'chat'; S.chips = ['What if I retire at 65?','How do I raise that number?','Show me year by year'];
     S.chat.push({r:'user', t:'Build my plan.'}, {r:'ai', t:`Your detailed plan is ready. At 67 you'd have about ${fmt$(estimate())} a month. Here's how the years play out.`}, {chip:'detailed'});
