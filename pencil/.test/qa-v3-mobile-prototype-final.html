@@ -33,10 +33,10 @@
   --neg:#F87171;
   --neg-bg:#2A1519;
   --icon-off:#3A485F;
-  /* Progress bar. Unfilled: 2.6:1 against --bg. Filled: Hemlock prim-blue-300, kept off the action blue (--accent-2 is used for links, icons and buttons), 3.7:1 against the track.
-     Needs Hemlock role tokens (suggest sem-progressTrack and sem-progressFill-brighter). */
+  /* Progress bar. Filled uses the Hemlock semantic sem-chartAccent (dark #4FC0A6, light #2D8F7B), a teal kept apart from the action blue.
+     It is 3.2:1 against the track. The unfilled track #46597F is still a hard-coded value with no Hemlock semantic yet. */
+  --sem-chart-accent:#4FC0A6;
   --progress-track:#46597F;
-  --progress-fill:#A5BCFC;
   /* Hemlock text / icon-only button states (dark): sem-btnLinkText, BgHover, BgActive, TextHover, TextPressed, BorderPressed */
   --btn-link-bg-hover:#172642;
   --btn-link-bg-pressed:#202C4E;
@@ -149,8 +149,8 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .mins{font-size:12px;line-height:16px;color:var(--fg-3)}
 .segs{display:flex;gap:4px;flex-shrink:0}
 .seg{width:24px;height:4px;border-radius:999px;background:var(--progress-track);overflow:hidden;position:relative}
-.seg.done{background:var(--progress-fill)}
-.seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--progress-fill);transition:width .3s}
+.seg.done{background:var(--sem-chart-accent)}
+.seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--sem-chart-accent);transition:width .3s}
 .cap{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;white-space:nowrap}
 .story{display:flex;flex-direction:column;gap:8px}
 .lines-wrap{position:relative}
