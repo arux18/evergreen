@@ -137,7 +137,8 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .feed{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:64px 24px var(--thumb-pad,200px)}
 .canvas{display:flex;flex-direction:column;gap:24px}
 .chead{display:flex;flex-direction:column;gap:16px}
-.eyebrow{margin:0;font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3)}
+.eyebrow{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3)}
+.title{font-family:var(--serif);font-weight:400;font-size:30px;line-height:36px;margin:0;color:var(--fg)}
 .deck{font-family:var(--serif);font-weight:300;font-size:20px;line-height:28px;margin:0;color:var(--fg-2)}
 .rulestrip{display:flex;flex-direction:column;gap:16px}
 .rule{height:2px;background:var(--line)}
@@ -595,7 +596,8 @@ function renderQA(){
   }
   $('canvas').innerHTML = `
     <header class="chead">
-      <h1 class="eyebrow">Let's build your detailed plan</h1>
+      <div class="eyebrow">PLAN · DETAILED PLAN</div>
+      <h1 class="title">Let's build your detailed plan.</h1>
       ${firstStep ? `<p class="deck">I'll ask what I need one question at a time, and show how each answer changes your plan.</p>` : ''}
     </header>
     <div class="rulestrip"><div class="rule"></div>
