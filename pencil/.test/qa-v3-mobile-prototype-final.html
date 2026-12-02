@@ -33,6 +33,13 @@
   --neg:#F87171;
   --neg-bg:#2A1519;
   --icon-off:#3A485F;
+  /* Unfilled progress segments: 3.2:1 against --bg (WCAG non-text contrast), still dimmer than the filled blue.
+     Sits between Hemlock navylight-200 (#52637F, 2.9:1) and navylight-300 (#697DA0). Needs a Hemlock role token (suggest sem-progressTrack). */
+  --progress-track:#566A8A;
+  /* Hemlock text / icon-only button states (dark): sem-btnLinkText, BgHover, BgActive, TextHover, TextPressed, BorderPressed */
+  --btn-link-bg-hover:#172642;
+  --btn-link-bg-pressed:#202C4E;
+  --btn-link-text-hover:#A5BCFC;
   --scrim:#00000052;
   --bezel:#1A2133;
   --safari:#1C1C1E;
@@ -137,15 +144,12 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .rule{height:2px;background:var(--line)}
 .strip{display:flex;align-items:center;justify-content:space-between}
 .strip b{font-weight:600;font-size:14px;line-height:20px;color:var(--fg)}
-.strip span{font-size:14px;line-height:20px;color:var(--fg-3)}
 .segs{display:flex;gap:4px}
-.seg{width:24px;height:4px;border-radius:999px;background:var(--surface);overflow:hidden;position:relative}
+.seg{width:24px;height:4px;border-radius:999px;background:var(--progress-track);overflow:hidden;position:relative}
 .seg.done{background:var(--accent-3)}
 .seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--accent-3);transition:width .3s}
 .cap{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;white-space:nowrap}
 .story{display:flex;flex-direction:column;gap:8px}
-.shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hint{font-size:12px;line-height:16px;color:var(--fg-3);white-space:nowrap}
 .lines-wrap{position:relative}
 .lines{font-family:var(--serif);font-weight:300;font-size:18px;line-height:28px;color:var(--fg-2)}
 .lines.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -162,13 +166,20 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .tstep.cur{color:var(--fg);font-weight:600}.tstep.cur svg{color:var(--accent-2)}
 .tstep.up svg{color:var(--icon-off)}
 .dash{width:16px;height:1px;background:var(--line-2)}
-.focus{border-left:2px solid var(--accent);padding:4px 0 4px 24px;display:flex;flex-direction:column;gap:24px}
+.focus{display:flex;flex-direction:column;gap:24px}
 .qhead{display:flex;flex-direction:column;gap:8px}
+.qline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.qline .qtext{flex:1;min-width:0}
+/* Hemlock component/Button/sm/text/icon-only: 28px, full radius, transparent. The ::after widens the tap target to 44px. */
+.infobtn{position:relative;flex-shrink:0;width:28px;height:28px;border-radius:999px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;color:var(--accent-2)}
+.infobtn::after{content:"";position:absolute;inset:-8px}
+.infobtn:hover{background:var(--btn-link-bg-hover);color:var(--btn-link-text-hover)}
+.infobtn:active{background:var(--btn-link-bg-pressed);border-color:var(--accent);color:var(--accent)}
 .qtext{font-family:var(--serif);font-weight:400;font-size:20px;line-height:28px;margin:0;color:var(--fg)}
 .qtext.long{font-size:18px}
 .qhelp{font-size:16px;line-height:24px;margin:0;color:var(--fg-2)}
-.why{display:flex;flex-direction:column;gap:12px}
-.why p{margin:0;font-size:14px;line-height:20px;color:var(--fg-2)}
+.why{display:flex;flex-direction:column;gap:16px;padding:8px 24px 12px}
+.why p{margin:0;font-size:16px;line-height:24px;color:var(--fg-2)}
 .cmp{display:flex;flex-direction:column;gap:4px}
 .cmp .row{display:flex;justify-content:space-between;font-size:14px;line-height:20px;color:var(--fg-2)}
 .cmp .row b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
@@ -327,6 +338,7 @@ const IC = {
   dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
   up:'<path d="m18 15-6-6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
   cCheck:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
@@ -568,7 +580,7 @@ function whyHTML(q, v){
     const a = v === 70 ? 67 : v, max = ssBenefit(70);
     extra = [[a, false], [70, true]].map(([age, hi]) => `<div class="cmp"><div class="row"><span>Start at ${age}</span><b>${fmt$(ssBenefit(age))}/mo</b></div><div class="trk ${hi?'hi':''}"><i style="width:${ssBenefit(age)/max*100}%"></i></div></div>`).join('');
   }
-  return `<div class="why"><div class="cap">Why we ask</div><p>${esc(d.why)}</p>${extra}</div>`;
+  return `<div class="why"><p>${esc(d.why)}</p>${extra}</div>`;
 }
 
 function badge(amt, suffix){
@@ -587,7 +599,6 @@ function renderQA(){
   const allSteps = steps(), firstStep = allSteps[0].qid === S.cur && !S.answered.has('who');
   const segs = SECTIONS.map((s, i) => i < st.si ? `<span class="seg done"></span>` :
     i === st.si ? `<span class="seg"><i style="width:${isReview ? 24 : Math.max(6, (st.pos - .4) / st.count * 24)}px"></i></span>` : `<span class="seg"></span>`).join('');
-  const onlyProfile = [...S.answered].every(q => q === 'name' || q === 'age');
   let track = '';
   if (st.group){
     track = `<div class="track"><div class="cap">Outside income · ${st.gi + 1} of ${st.group.length}</div><div class="tsteps">${st.group.map((q, i) => {
@@ -602,21 +613,19 @@ function renderQA(){
       ${firstStep ? `<p class="deck">I'll ask what I need one question at a time, and show how each answer changes your plan.</p>` : ''}
     </header>
     <div class="rulestrip"><div class="rule"></div>
-      <div class="strip"><div><b>${sec.name}</b> <span>· ${isReview ? 'last step' : `${st.pos} of ${st.count}`}</span></div><div class="segs" aria-hidden="true">${segs}</div></div>
+      <div class="strip"><div><b>${sec.name}</b></div><div class="segs" aria-hidden="true">${segs}</div></div>
     </div>
     <section class="story" aria-label="What I know so far">
-      <div class="shead"><span class="cap">What I know so far</span><span class="hint">${onlyProfile ? 'From your profile · tap to change' : 'Tap an answer to change it'}</span></div>
       <div class="lines-wrap"><div class="lines ${isReview || S.storyOpen ? '' : 'clamp'}" id="lines">${storyHTML()}</div>
         <button type="button" class="showall" id="showall" data-act="story-open" hidden>Show all</button></div>
       ${S.storyOpen && !isReview ? `<button type="button" class="lessbtn" data-act="story-close">Show less</button>` : ''}
     </section>
     <div class="topic">${track}
       <div class="focus">
-        <div class="qhead"><h2 class="qtext ${d.q.length > 34 ? 'long' : ''}">${esc(d.q)}</h2><p class="qhelp">${esc(d.help)}</p></div>
+        <div class="qhead"><div class="qline"><h2 class="qtext ${d.q.length > 34 ? 'long' : ''}">${esc(d.q)}</h2>${d.why ? `<button type="button" class="infobtn" data-act="why" data-q="${S.cur}" aria-label="Why we ask this">${ic('info')}</button>` : ''}</div><p class="qhelp">${esc(d.help)}</p></div>
         ${isReview ? '' : `<div id="mainCtl">${control(S.cur, S.draft, 'main')}</div>`}
       </div>
-    </div>
-    ${isReview ? '' : `<div id="mainWhy">${whyHTML(S.cur, S.draft)}</div>`}`;
+    </div>`;
   const lines = $('lines');
   if (lines.classList.contains('clamp')) $('showall').hidden = lines.scrollHeight <= lines.clientHeight + 2;
   renderThumb();
@@ -645,6 +654,7 @@ function renderSheet(){
   if (!on){ sh.setAttribute('aria-hidden','true'); return; }
   sh.removeAttribute('aria-hidden');
   if (S.sheet.type === 'plan') return renderPlanSheet();
+  if (S.sheet.type === 'why') return renderWhySheet();
   const q = S.sheet.q, d = Q[q];
   sh.setAttribute('aria-label', 'Change an answer');
   sh.innerHTML = `
@@ -665,6 +675,13 @@ function renderImpact(){
   const next = estimate({[q]: S.sheet.draft});
   el.innerHTML = next === null ? `<div class="impact"><span class="cap">Your plan with this change</span><span class="pmuted">Your estimate appears once you add your income.</span></div>`
     : `<div class="impact"><span class="cap">Your plan with this change</span><span class="vrow"><span class="pval">${fmt$(next)}/mo</span>${now === null ? '' : badge(next - now, 'from this change')}</span></div>`;
+}
+function renderWhySheet(){
+  const q = S.sheet.q, v = q === S.cur ? S.draft : val(q);
+  $('sheet').setAttribute('aria-label', 'Why we ask');
+  $('sheet').innerHTML = `
+    <div class="shdr"><span class="cap">Why we ask</span><button type="button" class="iconbtn" data-act="sheet-close" aria-label="Close">${ic('x')}</button></div>
+    ${whyHTML(q, v)}`;
 }
 function renderPlanSheet(){
   const est = estimate(), st = stepOf(S.cur);
@@ -754,7 +771,7 @@ function draftGet(ctx){ return ctx === 'sheet' ? S.sheet.draft : S.draft; }
 function draftSet(ctx, v){ if (ctx === 'sheet') S.sheet.draft = v; else S.draft = v; }
 function rerenderCtl(ctx, q){
   if (ctx === 'sheet'){ $('sheetCtl').innerHTML = control(q, S.sheet.draft, 'sheet'); renderImpact(); }
-  else { $('mainCtl').innerHTML = control(q, S.draft, 'main'); $('mainWhy').innerHTML = whyHTML(q, S.draft); }
+  else { $('mainCtl').innerHTML = control(q, S.draft, 'main'); }
 }
 
 document.addEventListener('click', e => {
@@ -774,6 +791,7 @@ document.addEventListener('click', e => {
     case 'sheet-save': saveEdit(); break;
     case 'sheet-close': S.sheet = null; renderSheet(); break;
     case 'plan-open': S.sheet = {type:'plan'}; renderSheet(); break;
+    case 'why': S.sheet = {type:'why', q}; renderSheet(); break;
     case 'story-open': S.storyOpen = true; renderQA(); break;
     case 'story-close': S.storyOpen = false; renderQA(); break;
     case 'opt': draftSet(ctx, el.dataset.v); rerenderCtl(ctx, q); break;
