@@ -33,9 +33,9 @@
   --neg:#F87171;
   --neg-bg:#2A1519;
   --icon-off:#3A485F;
-  /* Unfilled progress segments: 3.2:1 against --bg (WCAG non-text contrast), still dimmer than the filled blue.
-     Sits between Hemlock navylight-200 (#52637F, 2.9:1) and navylight-300 (#697DA0). Needs a Hemlock role token (suggest sem-progressTrack). */
-  --progress-track:#566A8A;
+  /* Unfilled progress segments: 2.6:1 against --bg, below the 3:1 WCAG 1.4.11 target for graphics; chosen for the visual hierarchy against the filled blue.
+     Filled segments use --accent-2: 6.2:1 against --bg, 2.4:1 against the track. Needs a Hemlock role token (suggest sem-progressTrack). */
+  --progress-track:#46597F;
   /* Hemlock text / icon-only button states (dark): sem-btnLinkText, BgHover, BgActive, TextHover, TextPressed, BorderPressed */
   --btn-link-bg-hover:#172642;
   --btn-link-bg-pressed:#202C4E;
@@ -148,8 +148,8 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .mins{font-size:12px;line-height:16px;color:var(--fg-3)}
 .segs{display:flex;gap:4px;flex-shrink:0}
 .seg{width:24px;height:4px;border-radius:999px;background:var(--progress-track);overflow:hidden;position:relative}
-.seg.done{background:var(--accent-3)}
-.seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--accent-3);transition:width .3s}
+.seg.done{background:var(--accent-2)}
+.seg i{position:absolute;left:0;top:0;height:4px;border-radius:999px;background:var(--accent-2);transition:width .3s}
 .cap{font-size:11px;line-height:14px;font-weight:600;letter-spacing:1px;color:var(--fg-3);text-transform:uppercase;white-space:nowrap}
 .story{display:flex;flex-direction:column;gap:8px}
 .lines-wrap{position:relative}
