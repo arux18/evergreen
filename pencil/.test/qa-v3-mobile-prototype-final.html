@@ -159,7 +159,10 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .lines.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tok{font:400 22px/32px var(--serif);color:var(--fg);border-bottom:1px solid var(--accent);padding:0 0 1px;white-space:nowrap;border-radius:0}
 .tok:hover{color:var(--white);border-bottom-width:2px}
-.showall{position:absolute;right:0;bottom:0;height:28px;padding:0 0 0 40px;color:var(--accent-2);font-size:14px;font-weight:500;background:linear-gradient(90deg,transparent,var(--bg) 34px)}
+/* Hemlock component/Button/sm/outline, with the fill set to the page background so it sits cleanly over the clamped text. */
+.showall{position:absolute;right:0;bottom:2px;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--accent-2);font-size:14px;line-height:20px;font-weight:500;box-shadow:-16px 0 14px -6px var(--bg)}
+.showall:hover{background:var(--btn-link-bg-hover);border-color:var(--accent);color:var(--btn-link-text-hover)}
+.showall:active{background:var(--btn-link-bg-pressed);border-color:var(--accent);color:var(--btn-link-text-hover)}
 .showall[hidden]{display:none}
 .lessbtn{align-self:flex-start;color:var(--accent-2);font-size:14px;font-weight:500;line-height:20px}
 .topic{display:flex;flex-direction:column;gap:24px}
